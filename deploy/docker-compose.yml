@@ -1,0 +1,37 @@
+# The portfolio demo sites. They sit behind Medina's Caddy on the server, which also holds the HTTPS certificates:
+# Medina's Caddy reads deploy/sites.caddy from this repo and sends mydemosites.duckdns.org here.
+name: mydemosite
+
+services:
+  # Ashford & Vale, the made-up car dealer, at /cars.
+  # Backstore checks the owner's Medina login through Medina's API; the chat uses Medina's Groq key, with a daily cap.
+  ashford:
+    build: ../ashford
+    restart: unless-stopped
+    mem_limit: 160m
+    environment:
+      GROQ_API_KEY: ${GROQ_API_KEY:?missing}
+      MEDINA_URL: http://api:8000
+      CHAT_PER_DAY: "150"
+    volumes:
+      - ashford-data:/data
+    networks: [medina]
+
+  # Fennick Coffee, the made-up café, at /coffee.
+  coffee:
+    build: ../coffee
+    restart: unless-stopped
+    mem_limit: 48m
+    networks: [medina]
+
+networks:
+  # Medina's public network, so its Caddy can reach these sites and Ashford can reach Medina's API.
+  medina:
+    external: true
+    name: deploy_public
+
+volumes:
+  # Ashford's edits, uploads and bookings. It was made while Ashford lived in Medina, so it keeps that name.
+  ashford-data:
+    external: true
+    name: deploy_ashford-data

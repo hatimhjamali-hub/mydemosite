@@ -1,0 +1,199 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { startCup } from './cup.js'
+import { PHASES, clock, phaseAt, statusAt, ukNow } from './clock.js'
+import { BEANS, DRINKS, NOTES, SHOP } from './data.js'
+import { playTaste } from './sound.js'
+import Wheel from './Wheel.jsx'
+
+const WORDS = {
+  morning: ['Good morning.', 'The first pour is on.'],
+  afternoon: ['Afternoon.', 'Slow down for one.'],
+  evening: ['Evening light.', 'Last orders at closing.'],
+  night: ['We’re closed.', 'The cup has gone still.'],
+}
+
+// After Van Doorn, Wuillemin & Spence (2014): the same coffee seemed more intense and less sweet
+// from a white mug than from a clear glass.
+const CUPS = {
+  white: { colour: [0.96, 0.95, 0.93], name: 'a white cup', why: 'White cups make coffee taste stronger and less sweet, so bold notes come forward.' },
+  glass: { colour: [0.8, 0.84, 0.86], name: 'a clear glass', why: 'Coffee from a clear glass tasted sweeter than the same coffee from a white mug, so the fruit and sugar lead.' },
+}
+
+const money = (n) => `£${n.toFixed(2)}`
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+
+// Where the cup sits: right of the words on wide screens, above them on phones.
+const layout = (w, h) => w >= 900
+  ? { x: w * 0.7, y: h * 0.5, r: Math.min(w * 0.17, h * 0.3) }
+  : { x: w * 0.5, y: Math.min(h * 0.3, w * 0.62), r: Math.min(w * 0.3, h * 0.17) }
+
+function match(picked) {
+  if (!picked.length) return []
+  const groups = picked.map((note) => NOTES.find((item) => item.name === note).group)
+  return BEANS.map((bean) => {
+    const shared = bean.notes.filter((note) => picked.includes(note))
+    const near = bean.notes.filter((note) => !shared.includes(note) && groups.includes(NOTES.find((item) => item.name === note).group))
+    return { bean, shared, score: shared.length * 2 + near.length }
+  }).filter((item) => item.score > 0).sort((a, b) => b.score - a.score).slice(0, 2)
+}
+
+export default function App() {
+  const [time] = useState(ukNow)
+  const realPhase = phaseAt(time)
+  const [phase, setPhase] = useState(realPhase)
+  const [picked, setPicked] = useState([])
+  const canvas = useRef(null)
+  const cup = useRef(null)
+  const [noGl, setNoGl] = useState(false)
+  const [past, setPast] = useState(false)
+
+  // The top bar gets a background as soon as the page scrolls, so words never run under it.
+  useEffect(() => {
+    const check = () => setPast(scrollY > 24)
+    check()
+    addEventListener('scroll', check, { passive: true })
+    return () => removeEventListener('scroll', check)
+  }, [])
+
+  const sweet = picked.length ? picked.reduce((sum, note) => sum + NOTES.find((item) => item.name === note).sweet, 0) / picked.length : 0
+  const cupKind = picked.length && sweet >= 0.35 ? 'glass' : 'white'
+  const results = useMemo(() => match(picked), [picked])
+
+  useEffect(() => {
+    try {
+      cup.current = startCup(canvas.current, layout)
+    } catch {
+      cup.current = null
+    }
+    if (!cup.current) setNoGl(true)
+    return () => cup.current?.stop()
+  }, [])
+
+  useEffect(() => {
+    document.documentElement.dataset.phase = phase
+    cup.current?.setPhase(phase)
+  }, [phase])
+
+  useEffect(() => { cup.current?.setCup(CUPS[cupKind].colour) }, [cupKind])
+
+  const toggle = (note) => setPicked((list) => list.includes(note) ? list.filter((item) => item !== note) : [...list, note].slice(-3))
+
+  return (
+    <>
+      <header className={`bar${past ? ' solid' : ''}`}>
+        <a className="brand" href="#top">Fennick</a>
+        <nav>
+          <a href="#taste">Find your coffee</a>
+          <a href="#menu">Menu</a>
+          <a href="#visit">Visit</a>
+        </nav>
+      </header>
+
+      <section className="hero" id="top">
+        <canvas ref={canvas} className={noGl ? 'gone' : ''} aria-hidden="true" />
+        {noGl && <div className="cup-fallback" aria-hidden="true" />}
+        <div className="hero-words">
+          <p className="kicker">{SHOP.name} · {SHOP.street}</p>
+          <h1>{WORDS[phase][0]}<br /><em>{WORDS[phase][1]}</em></h1>
+          <p className="status"><span className={`dot ${realPhase === 'night' ? 'shut' : ''}`} />{phase === realPhase ? statusAt(time) : `Showing the ${phase}. Really: ${statusAt(time).toLowerCase()}`}</p>
+          <p className="lede">A small roastery and coffee bar. Move your finger across the cup.</p>
+          <div className="phases" role="radiogroup" aria-label="See the café at another time">
+            <span>See it in the</span>
+            {PHASES.map((name) => (
+              <button key={name} role="radio" aria-checked={phase === name} onClick={() => setPhase(name)}>{name}</button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="taste" id="taste">
+        <div className="taste-head">
+          <h2>Find your coffee</h2>
+          <p>Pick up to three things you like the taste of. We’ll find the beans on our shelf that have them.</p>
+        </div>
+        <div className="taste-body">
+          <Wheel picked={picked} onToggle={toggle} />
+          <div className="answer" aria-live="polite">
+            {!picked.length && <p className="empty">Nothing picked yet. Try <button className="link" onClick={() => setPicked(['Berry', 'Honey'])}>berry and honey</button> or <button className="link" onClick={() => setPicked(['Chocolate', 'Toast'])}>chocolate and toast</button>.</p>}
+            {!!picked.length && (
+              <>
+                <ul className="picked">
+                  {picked.map((note) => (
+                    <li key={note}><button onClick={() => toggle(note)} aria-label={`Remove ${note}`}>{note} <span aria-hidden="true">×</span></button></li>
+                  ))}
+                </ul>
+                {results.map(({ bean, shared }, i) => (
+                  <article key={bean.id} className="bean">
+                    <p className="rank">{i === 0 ? 'Best match' : 'Also try'}</p>
+                    <h3>{bean.name}</h3>
+                    <p className="meta">{bean.origin} · {bean.process} · {bean.roast} roast</p>
+                    <p className="notes">{bean.notes.map((note) => <span key={note} className={shared.includes(note) ? 'hit' : ''}>{note}</span>)}</p>
+                    <p className="price">{money(bean.price)} for 250g</p>
+                  </article>
+                ))}
+                {!results.length && <p className="empty">Nothing on the shelf has those notes this week.</p>}
+                <div className="extra">
+                  <p><strong>We’d serve it in {CUPS[cupKind].name}.</strong> {CUPS[cupKind].why} The cup at the top of the page shows it.</p>
+                  <p><button className="link" onClick={() => playTaste(sweet)}>Hear how it tastes</button>: high notes for sweet, low ones for bitter. Sound changes how sweet food tastes.</p>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section className="menu" id="menu">
+        <div>
+          <h2>At the bar</h2>
+          <ul className="list">
+            {DRINKS.map(([name, about, price]) => (
+              <li key={name}><span><b>{name}</b><small>{about}</small></span><span>{money(price)}</span></li>
+            ))}
+          </ul>
+          <p className="aside">Oat or whole milk at no extra cost. Bring your own cup and we take 20p off.</p>
+        </div>
+        <div>
+          <h2>Beans to take home</h2>
+          <ul className="list">
+            {BEANS.map((bean) => (
+              <li key={bean.id}><span><b>{bean.name}</b><small>{bean.origin} · {bean.notes.join(', ').toLowerCase()}</small></span><span>{money(bean.price)}</span></li>
+            ))}
+          </ul>
+          <p className="aside">250g bags, roasted on Tuesdays. Ground for you if you ask.</p>
+        </div>
+      </section>
+
+      <section className="visit" id="visit">
+        <div>
+          <h2>Visit</h2>
+          <p className="address">{SHOP.street}</p>
+          <p><a href={`tel:${SHOP.phone.replace(/\s/g, '')}`}>{SHOP.phone}</a></p>
+        </div>
+        <table className="hours">
+          <caption>Opening hours (UK time)</caption>
+          <tbody>
+            {[1, 2, 3, 4, 5, 6, 0].map((day) => (
+              <tr key={day} className={day === time.day ? 'today' : ''}>
+                <th scope="row">{DAYS[day]}{day === time.day ? ' (today)' : ''}</th>
+                <td>{clock(SHOP.hours[day][0])}–{clock(SHOP.hours[day][1])}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <footer className="foot">
+        <details>
+          <summary>The research behind this site</summary>
+          <ul>
+            <li>The flavour wheel is a simpler version of the Coffee Taster’s Flavor Wheel (Spencer, Sage, Velez & Guinard, 2016).</li>
+            <li>The cup suggestion comes from Van Doorn, Wuillemin & Spence (2014), who found mug colour changes how coffee tastes.</li>
+            <li>The sound comes from Crisinel and others (2012), who found high, soft notes made toffee taste sweeter and low, brassy notes made it more bitter.</li>
+            <li>The first screen says what the place is at a glance, because people judge a website in about 50 milliseconds (Lindgaard and others, 2006), and the page keeps the familiar café layout, because simple, familiar layouts make the best first impression (Tuch and others, 2012).</li>
+          </ul>
+        </details>
+        <p>Fennick Coffee is made up for a design portfolio. The café, address, phone number and beans are not real.</p>
+      </footer>
+    </>
+  )
+}

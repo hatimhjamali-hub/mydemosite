@@ -1,0 +1,18 @@
+# Imported by Medina's Caddy. Only the demo sites live on this address, never Medina's API or app.
+mydemosites.duckdns.org {
+	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
+
+	handle /cars* {
+		reverse_proxy ashford:8100
+	}
+
+	handle /coffee* {
+		reverse_proxy coffee:8200
+	}
+
+	# Until the home page exists, the bare address opens Ashford.
+	handle {
+		redir * /cars/ 302
+	}
+}

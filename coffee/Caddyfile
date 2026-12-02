@@ -1,0 +1,18 @@
+{
+	admin off
+	auto_https off
+}
+
+:8200 {
+	encode gzip
+	redir /coffee /coffee/
+	handle_path /coffee/* {
+		root * /srv/coffee
+		try_files {path} /index.html
+		file_server
+		# File names under /assets change with every build; the page itself is always rechecked.
+		@page not path /assets/*
+		header @page Cache-Control "no-cache"
+		header /assets/* Cache-Control "public, max-age=31536000, immutable"
+	}
+}
