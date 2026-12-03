@@ -4,7 +4,8 @@ Made-up websites for my design portfolio, live at **https://mydemosites.duckdns.
 
 | Site | Address | Folder |
 |---|---|---|
-| Ashford & Vale, a luxury car dealer with an AI assistant (Vale) and a 3D car | `/cars` | `ashford/` |
+| Home page linking to both sites | `/` | `coffee/home/` |
+| Ashford & Vale, a luxury car dealer with an AI assistant (Vale) | `/cars` | `ashford/` |
 | Fennick Coffee, a café with a cup you can stir and a flavour-wheel taste finder | `/coffee` | `coffee/` |
 
 ## Run on this PC

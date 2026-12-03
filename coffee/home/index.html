@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo sites</title>
+  <meta name="description" content="Two made-up websites, designed and built from scratch.">
+  <style>
+    :root {
+      /* Cool, slightly blue-shifted greys (Dan Liu's colour tip 1): neutral ground that sides with neither warm site. */
+      --paper: #eceef1; --ink: #16181c; --soft: #5c626b; --line: rgba(22, 24, 28, 0.14);
+      color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --paper: #121417; --ink: #e9ecf0; --soft: #979ea8; --line: rgba(233, 236, 240, 0.14); }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100svh; display: flex; flex-direction: column; justify-content: center;
+      padding: clamp(48px, 10vh, 120px) clamp(16px, 6vw, 96px);
+      background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.5 system-ui, sans-serif;
+    }
+    main { width: 100%; max-width: 52rem; }
+    h1 { font: 400 clamp(2.4rem, 6vw, 4rem)/1.1 Georgia, serif; letter-spacing: -0.01em; margin: 0 0 0.75rem; }
+    .lede { color: var(--soft); margin: 0 0 3rem; max-width: 32rem; }
+    ul { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+    a {
+      display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 2rem; align-items: baseline;
+      padding: 1.6rem 0; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none;
+    }
+    a b { font: 400 clamp(1.6rem, 3.5vw, 2.2rem)/1.2 Georgia, serif; }
+    a span { color: var(--soft); grid-column: 1; max-width: 34rem; }
+    a i { font-style: normal; grid-row: 1; grid-column: 2; color: var(--soft); transition: transform 0.2s ease, color 0.2s ease; }
+    a:hover i, a:focus-visible i { transform: translateX(4px); color: var(--ink); }
+    a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+    footer { margin-top: 3rem; color: var(--soft); font-size: 0.9rem; }
+    @media (prefers-reduced-motion: reduce) { a i { transition: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Demo sites</h1>
+    <p class="lede">Two made-up businesses, designed and built from scratch.</p>
+    <ul>
+      <li><a href="/cars/"><b>Ashford &amp; Vale</b><i aria-hidden="true">→</i><span>A luxury car dealer, with a showroom and an AI assistant you can ask about any car.</span></a></li>
+      <li><a href="/coffee/"><b>Fennick Coffee</b><i aria-hidden="true">→</i><span>A small café. Stir the cup, scroll into it, and find your beans on a flavour wheel.</span></a></li>
+    </ul>
+    <footer>Nothing on these sites is real: the businesses, addresses and prices are made up.</footer>
+  </main>
+</body>
+</html>

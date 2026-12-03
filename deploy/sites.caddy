@@ -11,8 +11,8 @@ mydemosites.duckdns.org {
 		reverse_proxy coffee:8200
 	}
 
-	# Until the home page exists, the bare address opens Ashford.
+	# The home page, linking to both sites, is served by the coffee container.
 	handle {
-		redir * /cars/ 302
+		reverse_proxy coffee:8200
 	}
 }
