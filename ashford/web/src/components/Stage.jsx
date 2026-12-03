@@ -1,57 +1,31 @@
-import { useRef } from 'react'
 import { carName } from '../lib.js'
-import roofs from '../roofs.json'
 
-// A scene is a photo split in two at the same size: the outdoor background (.jpg) and the car cut out of it (.webp).
-// The car's name goes between them, so it sits behind the car.
+// A scene is an outdoor photo (.jpg) with the car cut out of it (.webp) as a twin; cards and the stage show the .jpg.
 export const sceneOf = (source) => (/^\/cars\/cars\/.+\.webp$/i.test(source ?? '') ? source.replace(/\.webp$/i, '.jpg') : null)
 // The picture to show on its own (cards, thumbnails): the full outdoor photo for a scene.
 export const pictureOf = (source) => sceneOf(source) ?? source
 
 export default function Stage({ car, photo, draggable = true }) {
-  const box = useRef(null)
   const source = photo ?? car.photos?.[0]
   const backdrop = sceneOf(source)
-
-  const tilt = (event) => {
-    if (event.pointerType !== 'mouse') return
-    const rect = box.current.getBoundingClientRect()
-    box.current.style.setProperty('--x', (event.clientX - rect.left) / rect.width - 0.5)
-    box.current.style.setProperty('--y', (event.clientY - rect.top) / rect.height - 0.5)
-  }
-  const rest = () => {
-    box.current.style.setProperty('--x', 0)
-    box.current.style.setProperty('--y', 0)
-  }
   const drag = {
     draggable,
     onDragStart: (event) => event.dataTransfer.setData('text/car', car.id),
     title: draggable ? 'Drag me into the chat' : undefined,
   }
 
+  // A scene shows its whole outdoor photo. The name lives beside it as text, never behind the car.
   if (backdrop) {
-    // Long model names would shrink to nothing: show the first word ("911", "Huracán", "Continental").
-    const word = car.model.length > 12 ? car.model.split(' ')[0] : car.model
-    const roof = roofs[source] ?? 30
     return (
-      <div className="stage scene" ref={box} onPointerMove={tilt} onPointerLeave={rest} key={source} {...drag}>
+      <div className="stage scene" key={source} {...drag}>
         <img className="backdrop" src={backdrop} alt={carName(car)} draggable={false} />
-        {roof < 18 ? (
-          // The car fills the frame: spread the letters edge to edge, like a magazine masthead, so the ends show beside it.
-          <span className="scene-name spread" aria-hidden="true" style={{ '--len': Math.max(word.length, 4), '--roof': roof }}>
-            {[...word.replace(/ /g, '')].map((letter, index) => <span key={index}>{letter}</span>)}
-          </span>
-        ) : (
-          <span className="scene-name" aria-hidden="true" style={{ '--len': Math.max(word.length, 4), '--roof': roof }}>{word}</span>
-        )}
-        <img className="car" src={source} alt="" draggable={false} />
       </div>
     )
   }
 
   const cutout = source && /\.(png|webp)$/i.test(source)
   return (
-    <div className="stage" ref={box} onPointerMove={tilt} onPointerLeave={rest}>
+    <div className="stage">
       <div className="lamp" />
       <div className="beam" />
       <div className="pool" />

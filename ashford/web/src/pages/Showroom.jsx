@@ -37,6 +37,7 @@ export default function Showroom() {
 
       {!car ? <p className="notice">No cars here just now.</p> : (
         <>
+          <div className="showcase">
           <div
             className="floor"
             onTouchStart={(event) => { start = event.touches[0].clientX }}
@@ -64,6 +65,7 @@ export default function Showroom() {
               <Link className="primary" to={`/car/${car.id}`}>View this car</Link>
               <button className="ghost" onClick={() => askAbout(car.id)}>Ask about this car</button>
             </div>
+          </div>
           </div>
 
           <div className="dotsrow">

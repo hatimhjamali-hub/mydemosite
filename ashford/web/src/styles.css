@@ -67,12 +67,10 @@ footer p { max-width: 46rem; margin: auto; }
 .silhouette circle { fill: #05070d; }
 .silhouette text { fill: var(--mute); stroke: none; font: 15px 'Segoe UI', sans-serif; letter-spacing: 3px; text-anchor: middle; }
 
-/* Outdoor scene: the photo, the car's name, then the same car cut out on top (both pictures are 2:1). */
+/* Outdoor scene: the whole photo in a rounded frame. */
 .stage.scene { --h: clamp(280px, 56vh, 560px); height: auto; aspect-ratio: 3 / 2; width: min(100%, calc(var(--h) * 1.5)); margin-inline: auto; border-radius: 22px; container-type: inline-size; perspective: none; background: #0b0e14; box-shadow: 0 30px 60px -30px #000; cursor: grab; }
 .scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .scene .backdrop { filter: brightness(0.86) saturate(1.05); }
-/* Sits on the roof line (every scene puts the roof 30% down), drifting slightly with the pointer. */
-.scene-name { position: absolute; left: 0; right: 0; bottom: min(calc(92% - var(--roof, 30) * 1%), 70%); text-align: center; font: 700 min(17cqw, calc(100cqw / var(--len))) / 0.9 Georgia, 'Times New Roman', serif; color: rgba(255, 255, 255, 0.86); text-transform: uppercase; letter-spacing: 0.01em; white-space: nowrap; pointer-events: none; transform: translate(calc(var(--x) * -14px), calc(var(--y) * -8px)); transition: transform 0.3s ease-out; text-shadow: 0 2px 30px rgba(0, 0, 0, 0.25); }
 .scene::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); pointer-events: none; }
 
 /* Home: one full-bleed photo. Text never sits on bare paint: it gets its own dark ground. */
@@ -86,7 +84,7 @@ footer p { max-width: 46rem; margin: auto; }
 
 
 /* Showroom */
-.showroom { padding: 6rem clamp(16px, 4vw, 48px) 5rem; max-width: 80rem; margin: auto; }
+.showroom { padding: 6rem clamp(16px, 4vw, 48px) 5rem; max-width: 110rem; margin: auto; }
 .tabs { display: flex; gap: 0.4rem; overflow-x: auto; scrollbar-width: none; justify-content: safe center; padding-bottom: 0.4rem; }
 .tabs button { padding: 0.5rem 0.2rem; margin: 0 0.6rem; border-bottom: 1px solid transparent; color: var(--mute); white-space: nowrap; transition: color 0.2s, border-color 0.2s; }
 .tabs button:hover { color: var(--ice); }
@@ -98,10 +96,28 @@ footer p { max-width: 46rem; margin: auto; }
 .arrow.left { left: 0; }
 .arrow.right { right: 0; }
 .showroom .stage { height: clamp(260px, calc(100vh - 380px), 520px); }
-.showroom .stage.scene { --h: clamp(240px, calc(100vh - 400px), 540px); height: auto; margin-top: 1.2rem; }
+.showroom .stage.scene { height: auto; width: 100%; margin-top: 1.2rem; }
+/* Wide screens: like the home hero, the photo fills the screen and the details sit bottom-left on a dark shade,
+   so there is no empty margin and nothing ever covers the car's name. Phones keep photo above details. */
+.showcase .plate { margin: 1.4rem 0 0; text-align: left; }
+.showcase .plate .row { justify-content: flex-start; }
+@media (min-width: 761px) {
+  .showroom { position: relative; max-width: none; height: 100vh; height: 100svh; min-height: 560px; padding: 5.2rem 0 0; overflow: hidden; }
+  .showroom .tabs { position: relative; z-index: 2; }
+  .showcase .floor { position: absolute; inset: 0; }
+  .showroom .stage, .showroom .stage.scene { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+  .showroom .scene::after { display: none; }
+  .showcase .floor::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to right, rgba(13, 12, 10, 0.9), rgba(13, 12, 10, 0.55) 36%, transparent 62%), linear-gradient(to top, rgba(13, 12, 10, 0.85), transparent 45%), linear-gradient(rgba(13, 12, 10, 0.75), transparent 22%); }
+  .showcase .plate { position: absolute; z-index: 2; left: clamp(16px, 5vw, 72px); bottom: clamp(96px, 12vh, 130px); width: min(32rem, calc(100% - 32px)); }
+  .showcase .specs { grid-template-columns: repeat(4, auto); }
+  .showcase .arrow { z-index: 2; }
+  .showcase .arrow.left { left: clamp(16px, 2vw, 32px); }
+  .showcase .arrow.right { right: clamp(16px, 2vw, 32px); }
+  .showroom .dotsrow { position: absolute; z-index: 2; right: clamp(16px, 5vw, 72px); bottom: clamp(96px, 12vh, 130px); margin: 0; }
+}
 .carpage .stage.scene { --h: clamp(260px, 56vh, 560px); height: auto; }
 .showroom .subject img, .showroom .subject svg { max-height: min(40vh, calc(100vh - 440px)); }
-.plate h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
+.plate h1 { font-size: clamp(1.8rem, 3.2vw, 3rem); text-wrap: balance; }
 .plate { position: relative; z-index: 2; margin-left: auto; max-width: 38rem; text-align: right; animation: arrive 0.6s ease both; }
 .plate .row { justify-content: flex-end; }
 .specs { display: grid; grid-template-columns: repeat(4, auto); gap: 0.5rem; margin: 0.8rem 0; text-align: left; }
@@ -202,4 +218,3 @@ dd { text-align: right; }
 .credits li { display: flex; gap: 0.8rem; align-items: center; font-size: 0.88rem; }
 .credits img { width: 90px; height: 54px; object-fit: contain; }
 footer a, .credits a { text-decoration: underline; }
-.scene-name.spread { display: flex; justify-content: space-between; left: 3%; right: 3%; font-size: min(15cqw, calc(130cqw / var(--len))); }
