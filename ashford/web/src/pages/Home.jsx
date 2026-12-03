@@ -17,7 +17,7 @@ export default function Home() {
   const hero = useRef(null)
   const canvas = useRef(null)
   const progress = useRef(0)
-  const [mode, setMode] = useState('standin')
+  const [mode, setMode] = useState('lights')
   const [paint, setPaint] = useState(PAINTS[0][0])
   const scene = useRef(null)
 
@@ -40,18 +40,16 @@ export default function Home() {
   useEffect(() => {
     let stop = null
     let gone = false
-    // Load the 3D model if it is there; without it the hero keeps just the lights.
-    fetch(MODEL, { method: 'HEAD' })
-      .then(async (found) => {
-        if (!found.ok || gone) return
-        const { startScene } = await import('../three/scene.js')
+    // If the model or WebGL fails, the hero keeps just the lights.
+    import('../three/scene.js')
+      .then(async ({ startScene }) => {
         const started = await startScene(canvas.current, MODEL, progress, (percent) => !gone && setMode(`loading ${percent}%`))
         if (gone) return started.stop()
         stop = started.stop
         scene.current = started
         setMode('model')
       })
-      .catch(() => !gone && setMode('standin'))
+      .catch(() => !gone && setMode('lights'))
     return () => { gone = true; stop?.() }
   }, [])
 

@@ -8,7 +8,6 @@ void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
 
 const FRAGMENT = `
 precision highp float;
-uniform vec2 uRes;
 uniform float uTime;
 uniform vec2 uCenter;
 uniform float uR;
@@ -16,7 +15,6 @@ uniform vec3 uCup;
 uniform vec3 uTable;
 uniform vec3 uLight;
 uniform vec2 uDir;
-uniform float uFlow;
 uniform vec4 uStir[8];
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -125,7 +123,7 @@ export function startCup(canvas, layout) {
   const pos = gl.getAttribLocation(program, 'aPos')
   gl.enableVertexAttribArray(pos)
   gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0)
-  const u = Object.fromEntries(['uRes', 'uTime', 'uCenter', 'uR', 'uCup', 'uTable', 'uLight', 'uDir', 'uFlow', 'uStir']
+  const u = Object.fromEntries(['uTime', 'uCenter', 'uR', 'uCup', 'uTable', 'uLight', 'uDir', 'uStir']
     .map((name) => [name, gl.getUniformLocation(program, name)]))
 
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -189,7 +187,6 @@ export function startCup(canvas, layout) {
     const fade = Math.exp(-step * 1.1)
     for (let i = 0; i < 8; i++) stirs[i * 4 + 2] *= fade
     const s = size.scale
-    gl.uniform2f(u.uRes, canvas.width, canvas.height)
     gl.uniform1f(u.uTime, time)
     gl.uniform2f(u.uCenter, size.cx * s, (size.h - size.cy) * s)
     gl.uniform1f(u.uR, size.r * s)
@@ -198,7 +195,6 @@ export function startCup(canvas, layout) {
     gl.uniform3fv(u.uLight, now.light)
     const len = Math.hypot(...now.dir) || 1
     gl.uniform2f(u.uDir, now.dir[0] / len, now.dir[1] / len)
-    gl.uniform1f(u.uFlow, now.flow)
     gl.uniform4fv(u.uStir, stirs)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
     if (visible) frame = requestAnimationFrame(draw)

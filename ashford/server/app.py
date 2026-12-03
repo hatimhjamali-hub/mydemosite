@@ -68,6 +68,10 @@ def client_ip(request: Request) -> str:
 def limited(key: str, most: int, seconds: int) -> bool:
     """Counts this attempt and says whether there have been too many."""
     now = time.monotonic()
+    if len(hits) > 1000:
+        # Forget visitors with nothing in the last hour (the longest window used), so the list can't grow forever.
+        for stale in [name for name, queue in hits.items() if not queue or queue[-1] < now - 3600]:
+            del hits[stale]
     queue = hits[key]
     while queue and queue[0] < now - seconds:
         queue.popleft()
@@ -86,11 +90,19 @@ def owner(request: Request):
 
 
 api = APIRouter(prefix="/cars/api")
+# Backstore edits are saved with a fingerprint of the built-in content. When seed.py changes (new photos, a car
+# removed), old edits no longer match and the new built-in content shows; the old edits stay in the file, unused.
+SEED_VERSION = hashlib.sha256(json.dumps(CONTENT, sort_keys=True).encode()).hexdigest()[:12]
+
+
+def site_content():
+    saved = read("content.json", None)
+    return saved if saved and saved.get("version") == SEED_VERSION else CONTENT
 
 
 @api.get("/content")
 def content():
-    return read("content.json", CONTENT)
+    return site_content()
 
 
 class Login(BaseModel):
@@ -160,6 +172,7 @@ def save_content(body: Content):
     ids = [item.get("id") for item in value["cars"]]
     if any(not item for item in ids) or len(ids) != len(set(ids)):
         raise HTTPException(422, "Every car needs its own id.")
+    value["version"] = SEED_VERSION
     with lock:
         write("content.json", value)
     return value
@@ -311,7 +324,7 @@ async def ask_ai(system, turns):
 async def chat(body: Chat, request: Request):
     if limited("chat-" + client_ip(request), 20, 600):
         raise HTTPException(429, "Give me a moment, then ask again.")
-    site = read("content.json", CONTENT)
+    site = site_content()
     last = body.messages[-1].content
     if chat_day["date"] != date.today():
         chat_day.update(date=date.today(), count=0)

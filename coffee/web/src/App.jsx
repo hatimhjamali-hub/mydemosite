@@ -38,9 +38,18 @@ function match(picked) {
 }
 
 export default function App() {
-  const [time] = useState(ukNow)
+  const [time, setTime] = useState(ukNow)
   const realPhase = phaseAt(time)
-  const [phase, setPhase] = useState(realPhase)
+  // null = follow the real clock; a name = the visitor is previewing another time of day.
+  const [preview, setPreview] = useState(null)
+  const phase = preview ?? realPhase
+  const setPhase = (name) => setPreview(name === realPhase ? null : name)
+
+  // Re-read the time every minute, so a page left open still opens and closes on time.
+  useEffect(() => {
+    const tick = setInterval(() => setTime(ukNow()), 60_000)
+    return () => clearInterval(tick)
+  }, [])
   const [picked, setPicked] = useState([])
   const canvas = useRef(null)
   const cup = useRef(null)

@@ -7,6 +7,10 @@ server="${1:?Usage: deploy.sh SERVER_IP}"
 key_file="$HOME/.ssh/hakim_ed25519"
 ssh_options=(-o ConnectTimeout=30 -o ConnectionAttempts=3 -o ServerAliveInterval=15 -o ServerAliveCountMax=4)
 cd "$(git rev-parse --show-toplevel)"
+# Only committed work goes live, so the live sites always match GitHub.
+if [ -n "$(git status --porcelain)" ]; then
+  echo "Commit or undo these changes first:" >&2; git status --short >&2; exit 1
+fi
 
 for site in ashford coffee; do
   (cd "$site/web" && { [ -d node_modules ] || npm ci; } && npm run build)
