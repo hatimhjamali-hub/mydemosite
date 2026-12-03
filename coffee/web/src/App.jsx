@@ -78,6 +78,23 @@ export default function App() {
     return () => cup.current?.stop()
   }, [])
 
+  // Scrolling through the hero dives into the cup: 0 at the top, 1 when the coffee fills the screen.
+  // The hero's last screen is left for the wheel section, which rises over the coffee (margin-top: -100svh).
+  const hero = useRef(null)
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const dive = () => {
+      const box = hero.current.getBoundingClientRect()
+      const p = Math.min(1, Math.max(0, -box.top / (box.height - 2 * innerHeight)))
+      hero.current.style.setProperty('--p', p)
+      cup.current?.setDive(p)
+    }
+    dive()
+    addEventListener('scroll', dive, { passive: true })
+    addEventListener('resize', dive)
+    return () => { removeEventListener('scroll', dive); removeEventListener('resize', dive) }
+  }, [])
+
   useEffect(() => {
     document.documentElement.dataset.phase = phase
     cup.current?.setPhase(phase)
@@ -98,7 +115,8 @@ export default function App() {
         </nav>
       </header>
 
-      <section className="hero" id="top">
+      <section className="hero" id="top" ref={hero}>
+        <div className="stage">
         <canvas ref={canvas} className={noGl ? 'gone' : ''} aria-hidden="true" />
         {noGl && <div className="cup-fallback" aria-hidden="true" />}
         <div className="hero-words">
@@ -112,6 +130,7 @@ export default function App() {
               <button key={name} role="radio" aria-checked={phase === name} onClick={() => setPhase(name)}>{name}</button>
             ))}
           </div>
+        </div>
         </div>
       </section>
 

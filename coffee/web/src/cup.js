@@ -16,6 +16,8 @@ uniform vec3 uTable;
 uniform vec3 uLight;
 uniform vec2 uDir;
 uniform vec4 uStir[8];
+uniform float uDepth;
+uniform vec3 uDeep;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
@@ -84,10 +86,17 @@ void main() {
   crema *= 1.0 - 0.42 * smoothstep(0.74, 0.86, length(q + uDir * 0.1));
   float spec = smoothstep(0.13, 0.0, length(q - uDir * 0.5 + (noise(w * 9.0) - 0.5) * 0.05));
   crema += uLight * spec * 0.12;
+  // Diving in: the crema thins into the dark body of the coffee below it.
+  float sink = smoothstep(0.0, 1.0, uDepth);
+  vec3 body = mix(vec3(0.24, 0.13, 0.06), uDeep, smoothstep(0.35, 0.9, n));
+  crema = mix(crema, body, sink * 0.85);
   float liquid = 1.0 - smoothstep(0.86 - aa, 0.86 + aa, d);
   col = mix(col, crema, liquid);
 
-  gl_FragColor = vec4(col * uLight, 1.0);
+  col *= uLight;
+  // At the bottom of the dive the screen is the same colour as the flavour wheel's section.
+  col = mix(col, uDeep, smoothstep(0.7, 1.0, uDepth));
+  gl_FragColor = vec4(col, 1.0);
 }
 `
 
@@ -123,7 +132,7 @@ export function startCup(canvas, layout) {
   const pos = gl.getAttribLocation(program, 'aPos')
   gl.enableVertexAttribArray(pos)
   gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0)
-  const u = Object.fromEntries(['uTime', 'uCenter', 'uR', 'uCup', 'uTable', 'uLight', 'uDir', 'uStir']
+  const u = Object.fromEntries(['uTime', 'uCenter', 'uR', 'uCup', 'uTable', 'uLight', 'uDir', 'uStir', 'uDepth', 'uDeep']
     .map((name) => [name, gl.getUniformLocation(program, name)]))
 
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -132,10 +141,12 @@ export function startCup(canvas, layout) {
   let target = { ...LIGHTS.morning, cup: [0.95, 0.94, 0.92] }
   let now = { ...target }
   let size = { w: 1, h: 1, cx: 0, cy: 0, r: 1, scale: 1 }
+  let drawn = { cx: 0, cy: 0, r: 1 }
   let last = null
   let time = Math.random() * 100
   let frame = 0
   let visible = true
+  let dive = 0
 
   function resize() {
     const scale = Math.min(devicePixelRatio || 1, 1.5)
@@ -150,7 +161,7 @@ export function startCup(canvas, layout) {
   // Pointer position in cup space (1 = the cup's outer edge), with y up like the shader.
   function toCup(event) {
     const rect = canvas.getBoundingClientRect()
-    return [(event.clientX - rect.left - size.cx) / size.r, -(event.clientY - rect.top - size.cy) / size.r]
+    return [(event.clientX - rect.left - drawn.cx) / drawn.r, -(event.clientY - rect.top - drawn.cy) / drawn.r]
   }
 
   function move(event) {
@@ -187,9 +198,19 @@ export function startCup(canvas, layout) {
     const fade = Math.exp(-step * 1.1)
     for (let i = 0; i < 8; i++) stirs[i * 4 + 2] *= fade
     const s = size.scale
+    // The dive: zoom geometrically (steady to the eye) until the coffee covers the screen, drifting to the middle.
+    const z = Math.min(1, dive / 0.8)
+    const ease = z * z * (3 - 2 * z)
+    const far = Math.hypot(size.w, size.h) / 2 / 0.86 * 1.15
+    const r = size.r * Math.pow(Math.max(1, far / size.r), z)
+    const cx = size.cx + (size.w / 2 - size.cx) * ease
+    const cy = size.cy + (size.h / 2 - size.cy) * ease
+    drawn = { cx, cy, r }
     gl.uniform1f(u.uTime, time)
-    gl.uniform2f(u.uCenter, size.cx * s, (size.h - size.cy) * s)
-    gl.uniform1f(u.uR, size.r * s)
+    gl.uniform2f(u.uCenter, cx * s, (size.h - cy) * s)
+    gl.uniform1f(u.uR, r * s)
+    gl.uniform1f(u.uDepth, Math.max(0, (dive - 0.35) / 0.65))
+    gl.uniform3f(u.uDeep, 0.11, 0.07, 0.045)
     gl.uniform3fv(u.uCup, now.cup)
     gl.uniform3fv(u.uTable, now.table)
     gl.uniform3fv(u.uLight, now.light)
@@ -215,6 +236,7 @@ export function startCup(canvas, layout) {
   return {
     setPhase(phase) { target = { ...target, ...LIGHTS[phase] } },
     setCup(colour) { target = { ...target, cup: colour } },
+    setDive(p) { dive = p },
     stop() {
       cancelAnimationFrame(frame)
       watcher.disconnect()

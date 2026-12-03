@@ -75,19 +75,12 @@ footer p { max-width: 46rem; margin: auto; }
 .scene-name { position: absolute; left: 0; right: 0; bottom: min(calc(92% - var(--roof, 30) * 1%), 70%); text-align: center; font: 700 min(17cqw, calc(100cqw / var(--len))) / 0.9 Georgia, 'Times New Roman', serif; color: rgba(255, 255, 255, 0.86); text-transform: uppercase; letter-spacing: 0.01em; white-space: nowrap; pointer-events: none; transform: translate(calc(var(--x) * -14px), calc(var(--y) * -8px)); transition: transform 0.3s ease-out; text-shadow: 0 2px 30px rgba(0, 0, 0, 0.25); }
 .scene::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); pointer-events: none; }
 
-/* Home */
-.hero { --p: 0; --lights: 0; --room: 0; height: 320vh; }
-.hero .sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-.hero .lamp, .hero .beam, .hero .pool { opacity: calc(0.08 + var(--room) * 0.92); }
-.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.standin { position: absolute; left: 50%; top: 56%; width: min(820px, 96%); transform: translate(-50%, -50%) scale(calc(0.9 + var(--p) * 0.22)) perspective(900px) rotateY(calc((var(--p) - 0.4) * 14deg)); }
-.standin img { width: 100%; filter: brightness(calc(0.04 + var(--room) * 0.9)) contrast(1.15) drop-shadow(0 -2px 3px rgba(225, 240, 255, calc(0.15 + var(--room) * 0.6))); }
-.glow { position: absolute; width: 13%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); opacity: var(--lights); background: radial-gradient(closest-side, #fff, rgba(190, 230, 255, 0.7) 18%, rgba(0, 180, 255, 0.25) 45%, transparent); mix-blend-mode: screen; }
-.glow.first { left: 50%; top: 43%; }
-.glow.second { left: 91%; top: 42%; }
-.headline { position: absolute; top: 15%; left: 0; right: 0; text-align: center; padding: 0 16px; pointer-events: none; }
-.actions { position: absolute; bottom: 12%; left: 0; right: 0; justify-content: center; padding: 0 16px; }
-.credit { position: absolute; bottom: 0.6rem; right: 1rem; color: var(--mute); font-size: 0.7rem; }
+/* Home: one full-bleed photo. The scrim sits only where the words are, bottom-left, so the car stays untouched. */
+.hero { --p: 0; position: relative; height: 100vh; height: 100svh; min-height: 520px; overflow: hidden; }
+.hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; transform: scale(calc(1 + var(--p) * 0.06)); filter: brightness(calc(0.92 - var(--p) * 0.35)); will-change: transform; }
+.hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(13, 12, 10, 0.88), rgba(13, 12, 10, 0.35) 38%, transparent 60%); pointer-events: none; }
+.headline { position: absolute; z-index: 1; left: clamp(16px, 5vw, 72px); right: 16px; bottom: clamp(96px, 14vh, 150px); max-width: 38rem; }
+.headline h1 { font-size: clamp(2.4rem, 7vw, 5rem); margin: 0.5rem 0 1.6rem; text-wrap: balance; }
 
 /* Showroom */
 .showroom { padding: 6rem clamp(16px, 4vw, 48px) 5rem; max-width: 80rem; margin: auto; }
@@ -180,9 +173,6 @@ dd { text-align: right; }
   .plate .row { justify-content: flex-start; }
   .chat.open { left: 0; bottom: 0; width: 100%; padding: 12px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.97) 14%); }
   .chat.open::before { display: none; }
-  .credit { left: 128px; right: 12px; bottom: 0.5rem; text-align: right; font-size: 0.62rem; }
-  .paints { gap: 0.4rem 0.9rem; }
-  .paints button { font-size: 0.8rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -210,11 +200,3 @@ dd { text-align: right; }
 .credits img { width: 90px; height: 54px; object-fit: contain; }
 footer a, .credits a { text-decoration: underline; }
 .scene-name.spread { display: flex; justify-content: space-between; left: 3%; right: 3%; font-size: min(15cqw, calc(130cqw / var(--len))); }
-/* Paint picker for the Commission: three swatches with their names, no pills. */
-.controls { position: absolute; bottom: 11%; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 0 16px; }
-.controls .actions { position: static; padding: 0; }
-.paints { display: flex; justify-content: center; gap: 1.4rem; padding: 0 16px; flex-wrap: wrap; }
-.paints button { display: flex; align-items: center; gap: 0.5rem; color: var(--mute); font-size: 0.88rem; padding: 0.3rem 0; border-bottom: 1px solid transparent; transition: color 0.2s, border-color 0.2s; }
-.paints button:hover, .paints button[aria-checked='true'] { color: var(--ice); }
-.paints button[aria-checked='true'] { border-color: var(--cyan); }
-.paints i { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
