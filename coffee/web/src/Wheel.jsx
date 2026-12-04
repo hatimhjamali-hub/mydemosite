@@ -72,7 +72,7 @@ export default function Wheel({ picked, onToggle }) {
       </g>
       <path className="pointer" d="M-10 -222 L10 -222 L0 -204 Z" />
     </svg>
-    <button className="btn quiet spin" onClick={spin} disabled={spinning || picked.length >= NOTES.length}>
+    <button className="btn quiet spin" onClick={spin} aria-disabled={spinning || picked.length >= NOTES.length}>
       {spinning ? 'Spinning…' : 'Can’t decide? Spin the wheel'}
     </button>
     </div>

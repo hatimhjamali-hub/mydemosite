@@ -132,7 +132,9 @@ button { font: inherit; color: inherit; }
 .wheel .turn { transform-box: view-box; transform-origin: 0 0; transition: transform 3.2s cubic-bezier(0.12, 0.75, 0.15, 1); }
 .wheel text.turn { transform-box: view-box; }
 .pointer { fill: var(--ink); }
-.spin:disabled { opacity: 0.6; cursor: default; }
+/* aria-disabled, not disabled, so keyboard focus stays on the button while the wheel turns. */
+.spin[aria-disabled='true'] { opacity: 0.6; cursor: default; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .wheel .turn { transition: none; } }
 .wheel > g > path { stroke: var(--paper); stroke-width: 1.5; }
 

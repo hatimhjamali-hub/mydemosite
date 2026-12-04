@@ -129,11 +129,16 @@ export default function App() {
     setOrdered(new FormData(e.target).get('name'))
     setBag({})
   }
-  const addButton = (id) => (
-    <button className="btn quiet small" onClick={() => add(id)} aria-label={`Add ${BEANS.find((b) => b.id === id).name} to your bag`}>
-      {bag[id] ? `In bag (${bag[id]})` : 'Add to bag'}
-    </button>
-  )
+  // Screen readers hear what was added, since the only visible change is the button text.
+  const [said, setSaid] = useState('')
+  const addButton = (id) => {
+    const name = BEANS.find((b) => b.id === id).name
+    return (
+      <button className="btn quiet small" onClick={() => { add(id); setSaid(`${name} added. ${count + 1} in your bag.`) }}>
+        <span className="sr-only">{name}: </span>{bag[id] ? `Add another (${bag[id]} in bag)` : 'Add to bag'}
+      </button>
+    )
+  }
 
   const toggle = (note) => setPicked((list) => list.includes(note) ? list.filter((item) => item !== note) : [...list, note].slice(-3))
 
@@ -266,6 +271,8 @@ export default function App() {
           </tbody>
         </table>
       </section>
+
+      <p className="sr-only" aria-live="polite">{said}</p>
 
       <dialog className="sheet" ref={sheet} aria-labelledby="bag-title" onClick={(e) => e.target === sheet.current && sheet.current.close()}>
         <div className="sheet-head">

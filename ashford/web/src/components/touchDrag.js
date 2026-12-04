@@ -26,6 +26,9 @@ export function touchDrag(carId, label) {
         document.body.append(ghost)
         place()
         navigator.vibrate?.(10)
+        // Only now block scrolling; before the hold the listener stays passive so scrolls start at once.
+        removeEventListener('touchmove', move)
+        addEventListener('touchmove', move, { passive: false })
       }, HOLD_MS)
 
       const move = (e) => {
@@ -61,7 +64,7 @@ export function touchDrag(carId, label) {
         removeEventListener('touchcancel', end)
         removeEventListener('contextmenu', menu)
       }
-      addEventListener('touchmove', move, { passive: false })
+      addEventListener('touchmove', move, { passive: true })
       addEventListener('touchend', end, { passive: false })
       addEventListener('touchcancel', end)
       addEventListener('contextmenu', menu)
