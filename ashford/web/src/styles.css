@@ -225,3 +225,18 @@ footer a, .credits a { text-decoration: underline; }
 /* Touch drag (touchDrag.js): the label that follows the finger, and no long-press menu on the cars. */
 .drag-ghost { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; padding: 0.45rem 0.9rem; border-radius: var(--radius); background: rgba(13, 12, 10, 0.92); border: 1px solid var(--cyan); color: var(--ice); font-size: 0.9rem; white-space: nowrap; }
 .card, .stage, .subject { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
+/* Showroom tab row: a fade and an arrow on each side that still has tabs off screen. */
+.tabrow { position: relative; z-index: 2; }
+.tabrow.more-left .tabs { mask-image: linear-gradient(to right, transparent, #000 3.5rem); }
+.tabrow.more-right .tabs { mask-image: linear-gradient(to left, transparent, #000 3.5rem); }
+.tabrow.more-left.more-right .tabs { mask-image: linear-gradient(to right, transparent, #000 3.5rem, #000 calc(100% - 3.5rem), transparent); }
+.tab-arrow { position: absolute; top: 0; bottom: 0.4rem; z-index: 1; width: 2.75rem; display: grid; place-items: center; font-size: 1.6rem; line-height: 1; color: var(--ice); }
+.tab-arrow.left { left: 0; }
+.tab-arrow.right { right: 0; }
+@media (max-width: 760px) {
+  /* The floating chat button sits bottom right on phones, away from the left-aligned buttons, and the page
+     ends with room for it so the last button can always scroll clear of it. */
+  .chat .opener { align-self: flex-end; }
+  body { padding-bottom: 5.5rem; }
+}

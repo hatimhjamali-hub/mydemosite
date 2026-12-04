@@ -111,12 +111,13 @@ button { font: inherit; color: inherit; }
   background: var(--paper); color: var(--ink); color-scheme: dark;
 }
 .taste, .menu, .services, .visit, .foot { padding: clamp(4rem, 9vw, 7.5rem) clamp(16px, 6vw, 96px); border-top: 1px solid var(--line); }
-.taste { border-top: 0; position: relative; z-index: 1; margin-top: -100svh; }
+.taste { border-top: 0; position: relative; z-index: 1; margin-top: -100svh; overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { .taste { margin-top: 0; } }
 .taste-head { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: end; margin-bottom: 3rem; }
 .taste-head p { margin: 0; color: var(--soft); max-width: 30rem; }
 .taste-body { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; }
-.wheel { width: 100%; max-width: 560px; height: auto; display: block; margin-inline: auto; overflow: visible; }
+/* overflow: hidden because a turned square's box is wider than the wheel, and on phones that made the page scroll sideways. */
+.wheel { width: 100%; max-width: 560px; height: auto; display: block; margin-inline: auto; overflow: hidden; }
 .group-label { font: 600 10.5px var(--sans); fill: #fffaf3; pointer-events: none; }
 .note { cursor: pointer; }
 .note path { fill: var(--c); fill-opacity: 0.22; stroke: var(--paper); stroke-width: 1.5; transition: fill-opacity 0.2s ease; }

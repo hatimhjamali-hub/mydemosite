@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Stage, { sceneOf } from '../components/Stage.jsx'
 import { isCarrying } from '../components/touchDrag.js'
@@ -30,11 +30,7 @@ export default function Showroom() {
   let start = null
   return (
     <div className="showroom">
-      <div className="tabs" role="tablist">
-        {content.tabs.map((name) => (
-          <button key={name} role="tab" aria-selected={name === tab} onClick={() => setParams({ tab: name }, { replace: true })}>{name}</button>
-        ))}
-      </div>
+      <TabRow tabs={content.tabs} tab={tab} pick={(name) => setParams({ tab: name }, { replace: true })} />
 
       {!car ? <p className="notice">No cars here just now.</p> : (
         <>
@@ -77,6 +73,37 @@ export default function Showroom() {
           </div>
         </>
       )}
+    </div>
+  )
+}
+
+// On phones the tabs scroll sideways. Arrows and a fade at each edge show there is more, and hide at the end.
+function TabRow({ tabs, tab, pick }) {
+  const row = useRef(null)
+  const [more, setMore] = useState({ left: false, right: false })
+  const check = useCallback(() => {
+    const el = row.current
+    if (el) setMore({ left: el.scrollLeft > 4, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 })
+  }, [])
+  useEffect(() => {
+    check()
+    addEventListener('resize', check)
+    return () => removeEventListener('resize', check)
+  }, [check])
+  // Keep the chosen tab in view, e.g. when arriving from a link to a later category.
+  useEffect(() => { row.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }) }, [tab])
+  const nudge = (way) => row.current.scrollBy({ left: way * row.current.clientWidth * 0.7, behavior: 'smooth' })
+
+  return (
+    <div className={`tabrow${more.left ? ' more-left' : ''}${more.right ? ' more-right' : ''}`}>
+      {/* The arrows are a pointer shortcut; keyboard and screen-reader users move through the tabs themselves. */}
+      {more.left && <button className="tab-arrow left" onClick={() => nudge(-1)} tabIndex={-1} aria-hidden="true">‹</button>}
+      <div className="tabs" role="tablist" ref={row} onScroll={check}>
+        {tabs.map((name) => (
+          <button key={name} role="tab" aria-selected={name === tab} onClick={() => pick(name)}>{name}</button>
+        ))}
+      </div>
+      {more.right && <button className="tab-arrow right" onClick={() => nudge(1)} tabIndex={-1} aria-hidden="true">›</button>}
     </div>
   )
 }

@@ -36,14 +36,26 @@ const layout = (w, h) => w >= 900
   ? { x: w * 0.7, y: h * 0.5, r: Math.min(w * 0.17, h * 0.3) }
   : { x: w * 0.5, y: Math.min(h * 0.3, w * 0.62), r: Math.min(w * 0.3, h * 0.17) }
 
+// Always three beans: the best match first, then the beans that bring in picked flavours not yet shown,
+// so every pick appears in the results; ties go to the closer overall match.
 function match(picked) {
   if (!picked.length) return []
   const groups = picked.map((note) => NOTES.find((item) => item.name === note).group)
-  return BEANS.map((bean) => {
+  const scored = BEANS.map((bean) => {
     const shared = bean.notes.filter((note) => picked.includes(note))
     const near = bean.notes.filter((note) => !shared.includes(note) && groups.includes(NOTES.find((item) => item.name === note).group))
     return { bean, shared, score: shared.length * 2 + near.length }
-  }).filter((item) => item.score > 0).sort((a, b) => b.score - a.score).slice(0, 2)
+  }).sort((a, b) => b.score - a.score)
+  const chosen = [scored[0]]
+  const shown = new Set(scored[0].shared)
+  while (chosen.length < 3) {
+    const rest = scored.filter((item) => !chosen.includes(item))
+    const gain = (item) => item.shared.filter((note) => !shown.has(note)).length * 10 + item.score
+    const next = rest.reduce((best, item) => (gain(item) > gain(best) ? item : best))
+    next.shared.forEach((note) => shown.add(note))
+    chosen.push(next)
+  }
+  return chosen
 }
 
 export default function App() {
