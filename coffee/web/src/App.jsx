@@ -4,6 +4,7 @@ import { PHASES, clock, phaseAt, statusAt, ukNow } from './clock.js'
 import { BEANS, DRINKS, NOTES, SERVICES, SHOP } from './data.js'
 import { playTaste } from './sound.js'
 import Wheel from './Wheel.jsx'
+import { Bag, Stamp } from './Brand.jsx'
 
 const WORDS = {
   morning: ['Good morning.', 'The first pour is on.'],
@@ -139,7 +140,7 @@ export default function App() {
   return (
     <>
       <header className={`bar${past ? ' solid' : ''}`}>
-        <a className="brand" href="#top">Fennick</a>
+        <a className="brand" href="#top"><Stamp size={30} />Fennick</a>
         <nav>
           <a href="#taste">Find your coffee</a>
           <a href="#menu">Menu</a>
@@ -188,11 +189,14 @@ export default function App() {
                 </ul>
                 {results.map(({ bean, shared }, i) => (
                   <article key={bean.id} className="bean">
+                    <Bag bean={bean} />
+                    <div>
                     <p className="rank">{i === 0 ? 'Best match' : 'Also try'}</p>
                     <h3>{bean.name}</h3>
                     <p className="meta">{bean.origin} · {bean.process} · {bean.roast} roast</p>
                     <p className="notes">{bean.notes.map((note) => <span key={note} className={shared.includes(note) ? 'hit' : ''}>{note}</span>)}</p>
                     <div className="buy"><p className="price">{money(bean.price)} for 250g</p>{addButton(bean.id)}</div>
+                    </div>
                   </article>
                 ))}
                 {!results.length && <p className="empty">Nothing on the shelf has those notes this week.</p>}
@@ -280,7 +284,7 @@ export default function App() {
             <ul className="list">
               {lines.map((bean) => (
                 <li key={bean.id}>
-                  <span><b>{bean.name}</b><small>{money(bean.price)} for 250g</small></span>
+                  <span className="line"><Bag bean={bean} width={44} /><span><b>{bean.name}</b><small>{money(bean.price)} for 250g</small></span></span>
                   <span className="qty">
                     <button type="button" onClick={() => add(bean.id, -1)} aria-label={`One less ${bean.name}`}>−</button>
                     <output aria-label="Bags">{bag[bean.id]}</output>
@@ -306,7 +310,7 @@ export default function App() {
             <li>The first screen says what the place is at a glance, because people judge a website in about 50 milliseconds (Lindgaard and others, 2006), and the page keeps the familiar café layout, because simple, familiar layouts make the best first impression (Tuch and others, 2012).</li>
           </ul>
         </details>
-        <p>© Fennick Coffee · {SHOP.street}</p>
+        <p className="sign"><Stamp size={56} /><span>© Fennick Coffee · {SHOP.street}</span></p>
       </footer>
     </>
   )

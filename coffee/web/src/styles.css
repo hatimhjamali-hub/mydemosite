@@ -45,7 +45,9 @@ button { font: inherit; color: inherit; }
 }
 .bar.solid { background: var(--paper); border-color: var(--line); }
 .bar > * { pointer-events: auto; }
-.brand { font: 500 1.5rem var(--serif); text-decoration: none; letter-spacing: -0.02em; }
+.brand { display: flex; align-items: center; gap: 0.55rem; font: 500 1.5rem var(--serif); text-decoration: none; letter-spacing: -0.02em; }
+.stamp { flex: none; display: block; }
+.coffee-bag { display: block; height: auto; flex: none; }
 .bar nav { display: flex; gap: clamp(0.9rem, 2.5vw, 2rem); font-size: 0.95rem; }
 .bar nav a { text-decoration: none; padding: 0.2rem 0; border-bottom: 1px solid transparent; }
 .bar nav { align-items: center; }
@@ -132,13 +134,16 @@ button { font: inherit; color: inherit; }
   background: none; border: 1px solid var(--line); border-radius: 4px; padding: 0.3rem 0.6rem; cursor: pointer; font-size: 0.9rem;
 }
 .picked button:hover { border-color: var(--ink); }
-.bean { padding: 1.25rem 0; border-top: 1px solid var(--line); }
+.bean { display: flex; gap: 1.5rem; align-items: center; padding: 1.25rem 0; border-top: 1px solid var(--line); }
+.bean > div { flex: 1; }
+.sheet .line { display: flex; align-items: center; gap: 0.8rem; }
+.sign { display: flex; align-items: center; gap: 1rem; }
 .rank { margin: 0 0 0.3rem; font-size: 0.8rem; color: var(--accent); font-weight: 600; }
 .bean h3 { font-size: 1.75rem; line-height: 1.1; }
 .meta { margin: 0.3rem 0 0.6rem; color: var(--soft); font-size: 0.92rem; }
 .notes { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0; font-size: 0.95rem; }
 .notes .hit { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
-.price { margin: 0.6rem 0 0; font-variant-numeric: tabular-nums; }
+.price { margin: 0.6rem 0 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .extra { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: 0.95rem; color: var(--soft); }
 .extra strong { color: var(--ink); font-weight: 600; }
 .extra p { margin: 0 0 0.8rem; }
@@ -210,6 +215,7 @@ button { font: inherit; color: inherit; }
 .foot ul { padding-left: 1.1rem; max-width: 44rem; }
 .foot li { margin-bottom: 0.4rem; }
 .foot > p { margin: 2rem 0 0; }
+.foot .stamp { color: var(--ink); }
 
 /* Phones and small tablets */
 @media (max-width: 899px) {
