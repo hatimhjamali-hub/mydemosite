@@ -46,7 +46,7 @@ export function Bag({ bean, width = 120 }) {
       {name.map((line, i) => (
         <text key={line} x="100" y={154 + i * 17 - (name.length - 1) * 8} textAnchor="middle" fontSize="16" fontFamily="Fraunces, Georgia, serif" fill="#fffaf3">{line}</text>
       ))}
-      <text x="100" y="192" textAnchor="middle" fontSize="9.5" fontFamily="Instrument Sans, sans-serif" fill="#fffaf3" opacity="0.85">{bean.origin} · {bean.roast}</text>
+      <text x="100" y="192" textAnchor="middle" fontSize="9.5" fontFamily="Instrument Sans, sans-serif" fill="#fffaf3" opacity="0.85">{bean.origin}, {bean.roast.toLowerCase()} roast</text>
       <text x="100" y="210" textAnchor="middle" fontSize="9" fontFamily="Instrument Sans, sans-serif" fill="#fffaf3" opacity="0.85">250g</text>
     </svg>
   )

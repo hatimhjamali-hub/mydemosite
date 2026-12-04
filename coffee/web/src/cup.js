@@ -102,10 +102,10 @@ void main() {
 
 // Light for each part of the day: colour, where the window is (as a direction), how fast the crema drifts.
 export const LIGHTS = {
-  morning: { light: [1.03, 1.02, 1.0], dir: [-0.6, 0.8], flow: 1, table: [0.93, 0.9, 0.85] },
-  afternoon: { light: [1.03, 0.99, 0.93], dir: [0.25, 0.97], flow: 1, table: [0.92, 0.88, 0.81] },
-  evening: { light: [1.05, 0.88, 0.72], dir: [0.96, 0.28], flow: 0.8, table: [0.88, 0.8, 0.7] },
-  night: { light: [0.5, 0.5, 0.55], dir: [0.0, 1.0], flow: 0.15, table: [0.34, 0.31, 0.29] },
+  morning: { light: [1.03, 1.02, 1.0], dir: [-0.6, 0.8], flow: 1, table: [0.93, 0.94, 0.937] },
+  afternoon: { light: [1.03, 0.99, 0.93], dir: [0.25, 0.97], flow: 1, table: [0.9, 0.918, 0.918] },
+  evening: { light: [1.04, 0.96, 0.88], dir: [0.96, 0.28], flow: 0.8, table: [0.894, 0.882, 0.855] },
+  night: { light: [0.5, 0.5, 0.55], dir: [0.0, 1.0], flow: 0.15, table: [0.3, 0.32, 0.34] },
 }
 
 function compile(gl, type, source) {

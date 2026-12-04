@@ -22,10 +22,10 @@ const CUPS = {
 
 // What the status says for a chosen time of day, as if it were that time today.
 function phaseStatus(phase, [open, close]) {
-  if (phase === 'morning') return `Open · ${clock(open)} to 12:00`
-  if (phase === 'afternoon') return 'Open · 12:00 to 15:00'
-  if (phase === 'evening') return `Last orders · until ${clock(close)}`
-  return `Closed · opens at ${clock(open)}`
+  if (phase === 'morning') return `Open, ${clock(open)} to 12:00`
+  if (phase === 'afternoon') return 'Open, 12:00 to 15:00'
+  if (phase === 'evening') return `Last orders, open until ${clock(close)}`
+  return `Closed, opens at ${clock(open)}`
 }
 
 const money = (n) => `£${n.toFixed(2)}`
@@ -131,7 +131,7 @@ export default function App() {
   }
   const addButton = (id) => (
     <button className="btn quiet small" onClick={() => add(id)} aria-label={`Add ${BEANS.find((b) => b.id === id).name} to your bag`}>
-      {bag[id] ? `In bag · ${bag[id]}` : 'Add to bag'}
+      {bag[id] ? `In bag (${bag[id]})` : 'Add to bag'}
     </button>
   )
 
@@ -146,7 +146,7 @@ export default function App() {
           <a href="#menu">Menu</a>
           <a href="#visit">Contact</a>
           {count
-            ? <button className="btn" onClick={openBag}>Bag · {count}</button>
+            ? <button className="btn" onClick={openBag}>Bag ({count})</button>
             : <a className="btn" href="#beans">Order beans</a>}
         </nav>
       </header>
@@ -156,8 +156,8 @@ export default function App() {
         <canvas ref={canvas} className={noGl ? 'gone' : ''} aria-hidden="true" />
         {noGl && <div className="cup-fallback" aria-hidden="true" />}
         <div className="hero-words">
-          <p className="kicker">{SHOP.name} · {SHOP.street} · Open today {clock(SHOP.hours[time.day][0])}–{clock(SHOP.hours[time.day][1])}</p>
-          <h1>{WORDS[phase][0]}<br /><em>{WORDS[phase][1]}</em></h1>
+          <p className="kicker">{SHOP.street}. Open today {clock(SHOP.hours[time.day][0])} to {clock(SHOP.hours[time.day][1])}.</p>
+          <h1>{WORDS[phase][0]} <span>{WORDS[phase][1]}</span></h1>
           <p className="status"><span className={`dot ${phase === 'night' ? 'shut' : ''}`} />{phase === realPhase ? statusAt(time) : phaseStatus(phase, SHOP.hours[time.day])}</p>
           {phase !== realPhase && <p className="really">Right now in Leeds: {statusAt(time).toLowerCase()}</p>}
           <p className="lede">A small roastery and coffee bar. Move your finger across the cup.</p>
@@ -193,7 +193,7 @@ export default function App() {
                     <div>
                     <p className="rank">{i === 0 ? 'Best match' : 'Also try'}</p>
                     <h3>{bean.name}</h3>
-                    <p className="meta">{bean.origin} · {bean.process} · {bean.roast} roast</p>
+                    <p className="meta">From {bean.origin}, {bean.process.toLowerCase()}, {bean.roast.toLowerCase()} roast</p>
                     <p className="notes">{bean.notes.map((note) => <span key={note} className={shared.includes(note) ? 'hit' : ''}>{note}</span>)}</p>
                     <div className="buy"><p className="price">{money(bean.price)} for 250g</p>{addButton(bean.id)}</div>
                     </div>
@@ -224,7 +224,7 @@ export default function App() {
           <h2>Beans to take home</h2>
           <ul className="list">
             {BEANS.map((bean) => (
-              <li key={bean.id}><span><b>{bean.name}</b><small>{bean.origin} · {bean.notes.join(', ').toLowerCase()}</small></span><span className="buy">{money(bean.price)}{addButton(bean.id)}</span></li>
+              <li key={bean.id}><span><b>{bean.name}</b><small>{bean.origin}: {bean.notes.join(', ').toLowerCase()}</small></span><span className="buy">{money(bean.price)}{addButton(bean.id)}</span></li>
             ))}
           </ul>
           <p className="aside">250g bags, roasted on Tuesdays. Order here and collect from the shop; you pay when you pick them up.</p>
@@ -310,7 +310,7 @@ export default function App() {
             <li>The first screen says what the place is at a glance, because people judge a website in about 50 milliseconds (Lindgaard and others, 2006), and the page keeps the familiar café layout, because simple, familiar layouts make the best first impression (Tuch and others, 2012).</li>
           </ul>
         </details>
-        <p className="sign"><Stamp size={56} /><span>© Fennick Coffee · {SHOP.street}</span></p>
+        <p className="sign"><Stamp size={56} /><span>© Fennick Coffee, {SHOP.street}</span></p>
       </footer>
     </>
   )

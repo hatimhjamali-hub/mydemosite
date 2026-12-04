@@ -1,20 +1,22 @@
 :root {
-  --paper: #efe7da;
-  --ink: #221a14;
-  --soft: #6d5f52;
-  --line: rgba(34, 26, 20, 0.16);
-  --accent: #a4452a;
-  --card: rgba(255, 252, 246, 0.55);
+  /* A cool, pale page with stamp-ink blue: the warm things on it (coffee, kraft bags) stand out against it. */
+  --paper: #edf0ef;
+  --ink: #16191c;
+  --soft: #59616a;
+  --line: rgba(22, 25, 28, 0.16);
+  --accent: #24477a;
+  --card: rgba(255, 255, 255, 0.5);
   --serif: 'Fraunces', Georgia, serif;
   --sans: 'Instrument Sans', system-ui, sans-serif;
   color-scheme: light;
   transition: background-color 1.2s ease, color 1.2s ease;
 }
-:root[data-phase='afternoon'] { --paper: #ebe1d0; }
-:root[data-phase='evening'] { --paper: #e2d2bb; --accent: #9a3b22; }
+:root[data-phase='afternoon'] { --paper: #e6eaea; }
+/* Evening light really is warmer, so only the evening page warms up. */
+:root[data-phase='evening'] { --paper: #e4e1da; }
 :root[data-phase='night'] {
-  --paper: #191613; --ink: #ece3d6; --soft: #a99c8c; --line: rgba(236, 227, 214, 0.16);
-  --accent: #d98a5f; --card: rgba(255, 255, 255, 0.04); color-scheme: dark;
+  --paper: #14171a; --ink: #e6e9ec; --soft: #9aa2ab; --line: rgba(230, 233, 236, 0.16);
+  --accent: #9db7dc; --card: rgba(255, 255, 255, 0.04); color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -89,7 +91,7 @@ button { font: inherit; color: inherit; }
 .hero-words .phases { pointer-events: auto; }
 .kicker { margin: 0 0 1.25rem; font-size: 0.85rem; color: var(--soft); }
 .hero h1 { font-size: clamp(2.6rem, 5.4vw, 5rem); line-height: 0.98; font-weight: 350; text-wrap: balance; }
-.hero h1 em { font-style: italic; color: var(--accent); font-weight: 300; }
+.hero h1 span { display: block; }
 .status { display: flex; align-items: center; gap: 0.55rem; margin: 1.6rem 0 0.4rem; font-weight: 500; }
 .dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: #4f8a4a; }
 .dot.shut { background: var(--soft); }
@@ -105,7 +107,7 @@ button { font: inherit; color: inherit; }
 
 /* Taste finder: it sits "inside the cup", in the colour the dive ends on (cup.js uDeep). */
 .taste {
-  --paper: #1c120b; --ink: #f1e6d8; --soft: #b9a48f; --line: rgba(241, 230, 216, 0.14); --accent: #d98a5f;
+  --paper: #1c120b; --ink: #f1e6d8; --soft: #b9a48f; --line: rgba(241, 230, 216, 0.14); --accent: #9db7dc;
   background: var(--paper); color: var(--ink); color-scheme: dark;
 }
 .taste, .menu, .services, .visit, .foot { padding: clamp(4rem, 9vw, 7.5rem) clamp(16px, 6vw, 96px); border-top: 1px solid var(--line); }
