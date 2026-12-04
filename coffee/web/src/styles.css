@@ -125,6 +125,13 @@ button { font: inherit; color: inherit; }
 .note:focus { outline: none; }
 .note:focus-visible path { stroke: var(--ink); stroke-width: 2; }
 .hub { fill: var(--paper); }
+.wheel-wrap { display: grid; justify-items: center; gap: 1.2rem; }
+/* Fast at first, then a long slow settle, like a real wheel losing speed. */
+.wheel .turn { transform-box: view-box; transform-origin: 0 0; transition: transform 3.2s cubic-bezier(0.12, 0.75, 0.15, 1); }
+.wheel text.turn { transform-box: view-box; }
+.pointer { fill: var(--ink); }
+.spin:disabled { opacity: 0.6; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .wheel .turn { transition: none; } }
 .wheel > g > path { stroke: var(--paper); stroke-width: 1.5; }
 
 .answer { min-height: 20rem; }
