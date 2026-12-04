@@ -37,14 +37,29 @@ export default function Chat() {
     setBusy(false)
   }
 
-  const drop = (event) => {
-    event.preventDefault()
+  const dropCar = (id) => {
     setOver(false)
-    const found = content.cars.find((item) => item.id === event.dataTransfer.getData('text/car'))
+    const found = content.cars.find((item) => item.id === id)
     if (!found) return
     setChat({ open: true, carId: found.id })
     send(`Tell me about the ${carName(found)}.`, found.id)
   }
+  const drop = (event) => {
+    event.preventDefault()
+    dropCar(event.dataTransfer.getData('text/car'))
+  }
+
+  // Touch drags (touchDrag.js) arrive as window events, since phones have no drop events.
+  const latest = useRef(dropCar)
+  latest.current = dropCar
+  useEffect(() => {
+    const hover = (event) => setOver(event.detail)
+    const land = (event) => latest.current(event.detail)
+    window.addEventListener('car-hover', hover)
+    window.addEventListener('car-drop', land)
+    return () => { window.removeEventListener('car-hover', hover); window.removeEventListener('car-drop', land) }
+  }, [])
+  const touch = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
 
   return (
     <aside
@@ -56,7 +71,7 @@ export default function Chat() {
       {chat.open && (
         <>
           <div className="stream" aria-live="polite">
-            <p className="line them"><b>Vale</b> Hello. Ask about any car, or drag one in here.</p>
+            <p className="line them"><b>Vale</b> Hello. Ask about any car, or {touch ? 'press and hold one, then drag it' : 'drag one'} in here.</p>
             {messages.map((message, index) => (
               <p key={index} className={`line ${message.role === 'user' ? 'you' : 'them'}`}>
                 <b>{message.role === 'user' ? 'you' : 'Vale'}</b> {message.content}

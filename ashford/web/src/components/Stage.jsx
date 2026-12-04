@@ -1,4 +1,5 @@
 import { carName } from '../lib.js'
+import { touchDrag } from './touchDrag.js'
 
 // A scene is an outdoor photo (.jpg) with the car cut out of it (.webp) as a twin; cards and the stage show the .jpg.
 export const sceneOf = (source) => (/^\/cars\/cars\/.+\.webp$/i.test(source ?? '') ? source.replace(/\.webp$/i, '.jpg') : null)
@@ -12,6 +13,7 @@ export default function Stage({ car, photo, draggable = true }) {
     draggable,
     onDragStart: (event) => event.dataTransfer.setData('text/car', car.id),
     title: draggable ? 'Drag me into the chat' : undefined,
+    ...(draggable ? touchDrag(car.id, carName(car)) : {}),
   }
 
   // A scene shows its whole outdoor photo. The name lives beside it as text, never behind the car.

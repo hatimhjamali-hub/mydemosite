@@ -218,3 +218,7 @@ dd { text-align: right; }
 .credits li { display: flex; gap: 0.8rem; align-items: center; font-size: 0.88rem; }
 .credits img { width: 90px; height: 54px; object-fit: contain; }
 footer a, .credits a { text-decoration: underline; }
+
+/* Touch drag (touchDrag.js): the label that follows the finger, and no long-press menu on the cars. */
+.drag-ghost { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; padding: 0.45rem 0.9rem; border-radius: var(--radius); background: rgba(13, 12, 10, 0.92); border: 1px solid var(--cyan); color: var(--ice); font-size: 0.9rem; white-space: nowrap; }
+.card, .stage, .subject { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

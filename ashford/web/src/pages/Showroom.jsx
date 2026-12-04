@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Stage, { sceneOf } from '../components/Stage.jsx'
+import { isCarrying } from '../components/touchDrag.js'
 import { carName, miles, money, useSite } from '../lib.js'
 
 export default function Showroom() {
@@ -42,6 +43,7 @@ export default function Showroom() {
             className="floor"
             onTouchStart={(event) => { start = event.touches[0].clientX }}
             onTouchEnd={(event) => {
+              if (isCarrying()) return
               const moved = event.changedTouches[0].clientX - start
               if (Math.abs(moved) > 50) show(index + (moved < 0 ? 1 : -1))
             }}
