@@ -106,7 +106,7 @@ button { font: inherit; color: inherit; }
   --paper: #1c120b; --ink: #f1e6d8; --soft: #b9a48f; --line: rgba(241, 230, 216, 0.14); --accent: #d98a5f;
   background: var(--paper); color: var(--ink); color-scheme: dark;
 }
-.taste, .menu, .visit, .foot { padding: clamp(4rem, 9vw, 7.5rem) clamp(16px, 6vw, 96px); border-top: 1px solid var(--line); }
+.taste, .menu, .services, .visit, .foot { padding: clamp(4rem, 9vw, 7.5rem) clamp(16px, 6vw, 96px); border-top: 1px solid var(--line); }
 .taste { border-top: 0; position: relative; z-index: 1; margin-top: -100svh; }
 @media (prefers-reduced-motion: reduce) { .taste { margin-top: 0; } }
 .taste-head { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: end; margin-bottom: 3rem; }
@@ -154,10 +154,21 @@ button { font: inherit; color: inherit; }
 .list small { color: var(--soft); font-size: 0.88rem; }
 .aside { color: var(--soft); font-size: 0.92rem; margin: 0; }
 
-/* Visit */
+/* Services */
+.services ul { list-style: none; padding: 0; margin: 2.5rem 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; }
+.services li { border-top: 1px solid var(--ink); padding-top: 1rem; }
+.services h3 { font-size: 1.4rem; line-height: 1.2; }
+.services p { margin: 0.6rem 0 0; color: var(--soft); max-width: 22rem; }
+
+/* Visit: the page's closing call to action */
 .visit { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
-.address { font: 300 clamp(1.5rem, 3vw, 2.2rem)/1.2 var(--serif); margin: 1.5rem 0 0.5rem; }
-.hours { border-collapse: collapse; width: 100%; max-width: 26rem; font-variant-numeric: tabular-nums; }
+.visit h2 { font-size: clamp(2.6rem, 6vw, 5rem); line-height: 1.02; }
+.address { font: 300 clamp(1.5rem, 3vw, 2.2rem)/1.2 var(--serif); margin: 1.5rem 0 0.4rem; }
+.nearby { margin: 0; color: var(--soft); }
+.visit .status { margin-top: 1.2rem; }
+.cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.6rem 0 2rem; }
+.cta .btn { padding: 0.75rem 1.4rem; font-size: 1rem; }
+.hours { align-self: start; border-collapse: collapse; width: 100%; max-width: 26rem; font-variant-numeric: tabular-nums; }
 .hours caption { text-align: left; color: var(--soft); font-size: 0.9rem; padding-bottom: 0.6rem; }
 .hours th, .hours td { text-align: left; padding: 0.55rem 0; border-bottom: 1px solid var(--line); font-weight: 400; }
 .hours td { text-align: right; }
@@ -209,7 +220,10 @@ button { font: inherit; color: inherit; }
   .kicker { margin-bottom: 0.8rem; }
   .cup-fallback { right: 50%; top: 30%; width: 50vw; }
   .taste-head, .taste-body, .menu, .visit { grid-template-columns: 1fr; }
+  .services ul { grid-template-columns: 1fr 1fr; gap: 1.5rem; }
   .taste-head { gap: 0.8rem; margin-bottom: 1.5rem; }
-  .taste, .menu, .visit, .foot { padding-inline: 16px; }
+  .taste, .menu, .services, .visit, .foot { padding-inline: 16px; }
   .answer { min-height: 0; }
 }
+
+@media (max-width: 520px) { .services ul { grid-template-columns: 1fr; } }

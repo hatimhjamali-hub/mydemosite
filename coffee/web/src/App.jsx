@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { startCup } from './cup.js'
 import { PHASES, clock, phaseAt, statusAt, ukNow } from './clock.js'
-import { BEANS, DRINKS, NOTES, SHOP } from './data.js'
+import { BEANS, DRINKS, NOTES, SERVICES, SHOP } from './data.js'
 import { playTaste } from './sound.js'
 import Wheel from './Wheel.jsx'
 
@@ -227,10 +227,23 @@ export default function App() {
         </div>
       </section>
 
+      <section className="services" aria-labelledby="services-title">
+        <h2 id="services-title">What we do</h2>
+        <ul>
+          {SERVICES.map(([name, about]) => <li key={name}><h3>{name}</h3><p>{about}</p></li>)}
+        </ul>
+      </section>
+
       <section className="visit" id="visit">
         <div>
-          <h2>Visit or get in touch</h2>
+          <h2>Come by for a cup.</h2>
           <p className="address">{SHOP.street}</p>
+          <p className="nearby">{SHOP.nearby}</p>
+          <p className="status"><span className={`dot ${phase === 'night' ? 'shut' : ''}`} />{phase === realPhase ? statusAt(time) : phaseStatus(phase, SHOP.hours[time.day])}</p>
+          <div className="cta">
+            <a className="btn" href="#beans">Order beans for collection</a>
+            <a className="btn quiet" href={`tel:${SHOP.phone.replace(/\s/g, '')}`}>Call the bar</a>
+          </div>
           <ul className="contact">
             <li><span>Call</span><a href={`tel:${SHOP.phone.replace(/\s/g, '')}`}>{SHOP.phone}</a></li>
             <li><span>Email</span><a href={`mailto:${SHOP.email}`}>{SHOP.email}</a></li>
@@ -256,7 +269,10 @@ export default function App() {
           <button className="link" onClick={() => sheet.current.close()}>Close</button>
         </div>
         {ordered ? (
-          <p>Thanks, {ordered}. Your beans will be bagged and waiting at {SHOP.street}. Pay when you collect. (This is a demo site, so nothing was really ordered.)</p>
+          <>
+          <p>Thanks, {ordered}. Your beans will be bagged and waiting at {SHOP.street}. Pay when you collect.</p>
+          <p className="aside">This shop is made up, so nothing was really ordered.</p>
+          </>
         ) : !lines.length ? (
           <p className="empty">Your bag is empty.</p>
         ) : (
@@ -290,7 +306,7 @@ export default function App() {
             <li>The first screen says what the place is at a glance, because people judge a website in about 50 milliseconds (Lindgaard and others, 2006), and the page keeps the familiar café layout, because simple, familiar layouts make the best first impression (Tuch and others, 2012).</li>
           </ul>
         </details>
-        <p>Fennick Coffee is made up for a design portfolio. The café, address, phone number and beans are not real.</p>
+        <p>© Fennick Coffee · {SHOP.street}</p>
       </footer>
     </>
   )

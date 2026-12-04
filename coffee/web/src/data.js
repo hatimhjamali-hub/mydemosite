@@ -26,6 +26,14 @@ export const BEANS = [
   { id: 'decaf', name: 'Sugarcane Decaf', origin: 'Colombia', process: 'Sugarcane decaf', roast: 'Medium', price: 10.5, notes: ['Almond', 'Brown sugar', 'Rum'] },
 ]
 
+// What you can do here, in the shop's own words.
+export const SERVICES = [
+  ['Sit in', '24 seats by the roaster. Wi-Fi, plugs at the long table, laptops welcome until 11.'],
+  ['Beans to take home', 'Roasted here every Tuesday. Order online and collect, or ask at the bar.'],
+  ['Wholesale', 'Beans, training and a grinder on loan for cafés and offices in Leeds.'],
+  ['Saturday brew class', 'Ninety minutes at the bar on pour-over and grind size. Six people, £25.'],
+]
+
 export const DRINKS = [
   ['Espresso', 'A double, always', 2.6],
   ['Cortado', 'Equal milk and coffee', 3.2],
@@ -40,6 +48,7 @@ export const SHOP = {
   street: '14 Calder Row, Leeds',
   phone: '0113 496 0142',
   email: 'hello@fennick.example',
+  nearby: 'Six minutes’ walk from Leeds station. Step-free, and dogs are welcome.',
   // Day 0 is Sunday. Hours in UK time.
   hours: [[8, 16], [7, 18], [7, 18], [7, 18], [7, 18], [7, 18], [8, 16]],
 }
