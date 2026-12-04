@@ -39,6 +39,7 @@ export const SHOP = {
   name: 'Fennick Coffee',
   street: '14 Calder Row, Leeds',
   phone: '0113 496 0142',
+  email: 'hello@fennick.example',
   // Day 0 is Sunday. Hours in UK time.
   hours: [[8, 16], [7, 18], [7, 18], [7, 18], [7, 18], [7, 18], [8, 16]],
 }
