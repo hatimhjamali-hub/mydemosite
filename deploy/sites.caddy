@@ -11,6 +11,9 @@ mydemosites.duckdns.org {
 		reverse_proxy coffee:8200
 	}
 
+	# Extra pages kept outside this repo; the folder may be empty.
+	import /etc/caddy/sites/mydemosites.d/*.caddy
+
 	# The home page, linking to both sites, is served by the coffee container.
 	handle {
 		reverse_proxy coffee:8200
